@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#12082b">
+<title>Orrbi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0d0620;--bg2:#190b38;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);
+  --stroke:rgba(177,145,255,.22);--p1:#7c3aed;--p2:#a855f7;--p3:#d8b4fe;
+  --text:#f6f0ff;--muted:#a898cc;--ok:#4ade80;--warn:#fbbf24;--bad:#fb7185;--nav:72px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+  overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(120% 55% at 50% -10%,#3b1580 0%,transparent 62%),linear-gradient(180deg,var(--bg2),var(--bg)) fixed}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;animation:float 14s ease-in-out infinite}
+.o1{width:260px;height:260px;background:#7c3aed;top:-90px;left:-100px;opacity:.5}
+.o2{width:220px;height:220px;background:#c026d3;bottom:80px;right:-110px;opacity:.28;animation-delay:-6s}
+@keyframes float{50%{transform:translate(24px,30px) scale(1.08)}}
+
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(var(--nav) + env(safe-area-inset-bottom,0px) + 28px)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(from 200deg,#7c3aed,#d946ef,#7c3aed);box-shadow:0 0 24px rgba(168,85,247,.65)}
+.logo::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#14082e}
+.logo b{position:relative;z-index:1;font-size:20px;background:linear-gradient(135deg,#fff,#d8b4fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{font-size:20px;font-weight:800;letter-spacing:.3px}
+.hello{font-size:13px;color:var(--muted);margin-top:1px}
+
+.tab{display:none;animation:in .35s ease}
+.tab.active{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:22px;padding:18px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(20,4,50,.35)}
+h2{font-size:22px;margin:4px 2px 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 2px 16px;line-height:1.4}
+
+.status{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{width:118px;height:118px;transform:rotate(-90deg);overflow:visible}
+.ring .bg{stroke:rgba(255,255,255,.09)}
+.ring .fg{stroke:url(#g);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px rgba(168,85,247,.8))}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .num b{font-size:34px;line-height:1;font-weight:800}
+.ring .num span{display:block;font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.5px;text-transform:uppercase}
+.st-info{min-width:0}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--card2);color:var(--muted);margin-bottom:8px}
+.chip.ok{color:var(--ok);background:rgba(74,222,128,.12)}
+.chip.bad{color:var(--bad);background:rgba(251,113,133,.12)}
+.st-info .big{font-size:17px;font-weight:700;line-height:1.25}
+.st-info .small{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;
+  padding:16px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;transition:transform .12s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#7c3aed,#c026d3);box-shadow:0 8px 26px rgba(147,51,234,.55)}
+.btn.ghost{background:var(--card2);border:1px solid var(--stroke);color:var(--p3)}
+.btn+.btn{margin-top:10px}
+.actions{margin-top:14px}
+
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.feat{background:var(--card);border:1px solid var(--stroke);border-radius:18px;padding:14px 8px;text-align:center;font-size:12px;color:var(--muted)}
+.feat i{display:block;font-style:normal;font-size:24px;margin-bottom:6px}
+.feat b{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
+
+.plans{display:flex;flex-direction:column;gap:12px}
+.plan{position:relative;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--card);
+  border:1.5px solid var(--stroke);cursor:pointer;transition:.2s}
+.plan.sel{border-color:#c084fc;background:rgba(168,85,247,.14);box-shadow:0 0 0 4px rgba(168,85,247,.14),0 10px 30px rgba(124,58,237,.35)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);flex:none;display:grid;place-items:center;transition:.2s}
+.plan.sel .radio{border-color:#c084fc;background:#a855f7}
+.plan.sel .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.plan .nm{font-weight:700;font-size:17px}
+.plan .pm{font-size:13px;color:var(--muted);margin-top:2px}
+.plan .pr{margin-left:auto;text-align:right;font-weight:800;font-size:20px;white-space:nowrap}
+.plan .pr small{display:block;font-size:12px;font-weight:600;color:var(--p3)}
+.badge{position:absolute;top:-10px;right:14px;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;
+  background:linear-gradient(135deg,#f59e0b,#f43f5e);color:#fff;box-shadow:0 4px 12px rgba(244,63,94,.4)}
+.note{text-align:center;font-size:12px;color:var(--muted);margin:14px 0 4px}
+
+.seg{display:flex;background:var(--card);border:1px solid var(--stroke);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font-weight:700;font-size:14px;padding:10px;border-radius:11px;font-family:inherit;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.5)}
+.step{display:flex;gap:14px;padding:16px;margin-bottom:10px}
+.step .n{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;
+  background:linear-gradient(135deg,#7c3aed,#c026d3);box-shadow:0 4px 14px rgba(147,51,234,.5)}
+.step b{display:block;font-size:16px;margin-bottom:3px}
+.step span{font-size:14px;color:var(--muted);line-height:1.4}
+.step em{font-style:normal;color:var(--p3);font-weight:600}
+
+details{background:var(--card);border:1px solid var(--stroke);border-radius:18px;padding:16px;margin-bottom:10px}
+summary{font-weight:700;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--p3);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);font-size:14px;line-height:1.5;margin:10px 0 0}
+
+nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+  width:min(500px,calc(100% - 20px));height:var(--nav);display:flex;gap:4px;padding:8px;border-radius:26px;
+  background:rgba(22,9,50,.82);border:1px solid var(--stroke);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 12px 40px rgba(0,0,0,.5)}
+nav button{flex:1;border:0;background:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:700;border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:.2s}
+nav button span{font-size:22px;line-height:1;filter:grayscale(.7) opacity(.8);transition:.2s}
+nav button.on{color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.7),rgba(192,38,211,.55));box-shadow:0 4px 16px rgba(124,58,237,.45)}
+nav button.on span{filter:none;transform:translateY(-1px) scale(1.1)}
+
+.paybar{position:sticky;bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 22px);margin-top:18px}
+#toast{position:fixed;z-index:9;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-90px);
+  background:#2a1457;border:1px solid var(--stroke);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;max-width:90%;
+  text-align:center;transition:transform .35s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+
+<div id="app">
+  <header class="top">
+    <div class="logo"><b>O</b></div>
+    <div><div class="brand">Orrbi</div><div class="hello" id="hello">Добро пожаловать 👋</div></div>
+  </header>
+
+  <section class="tab active" id="tab-home"></section>
+  <section class="tab" id="tab-plans"></section>
+  <section class="tab" id="tab-setup"></section>
+  <section class="tab" id="tab-help"></section>
+</div>
+
+<nav id="nav">
+  <button data-t="home" class="on"><span>🏠</span>Главная</button>
+  <button data-t="plans"><span>💎</span>Тарифы</button>
+  <button data-t="setup"><span>📲</span>Подключение</button>
+  <button data-t="help"><span>💬</span>Помощь</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+const inTG = !!(tg && tg.platform && tg.platform !== "unknown");
+if (tg) {
+  try { tg.ready(); tg.expand(); } catch (e) {}
+  try { tg.setHeaderColor("#12082b"); tg.setBackgroundColor("#0d0620"); } catch (e) {}
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+}
+
+/* ---------- состояние приходит от бота в ссылке ---------- */
+const q = new URLSearchParams(location.search);
+const S = {
+  status: q.get("s") || "none",            // active | expired | none
+  days: parseInt(q.get("d") || "0", 10),   // дней осталось (9999 = бессрочно)
+  until: q.get("u") || "",
+  trial: q.get("tr") === "1",              // пробный уже использован
+  trialDays: parseInt(q.get("td") || "3", 10),
+  sup: q.get("sup") || "",
+  plans: (q.get("t") || "30:100,90:250,365:900").split(",").map(x => {
+    const [d, p] = x.split(":"); return { days: +d, price: +p };
+  }),
+};
+let selected = (S.plans.find(p => p.days === 90) || S.plans[0]).days;
+const $ = id => document.getElementById(id);
+
+const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+if (user && user.first_name) $("hello").textContent = "Привет, " + user.first_name + " 👋";
+
+/* ---------- утилиты ---------- */
+function hap(kind) { try { tg.HapticFeedback.impactOccurred(kind || "light"); } catch (e) {} }
+function toast(text) {
+  const t = $("toast"); t.textContent = text; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function send(obj) {
+  if (!inTG || typeof tg.sendData !== "function") { toast("Это превью. Открой приложение в Telegram 💜"); return; }
+  hap("medium"); tg.sendData(JSON.stringify(obj));
+}
+function plural(n, a, b, c) {
+  const m = n % 10, h = n % 100;
+  return h > 10 && h < 20 ? c : m === 1 ? a : m > 1 && m < 5 ? b : c;
+}
+function planName(days) {
+  const m = Math.round(days / 30);
+  return m + " " + plural(m, "месяц", "месяца", "месяцев");
+}
+function support() {
+  const url = "https://t.me/" + S.sup;
+  if (inTG && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+}
+
+/* ---------- экраны ---------- */
+function home() {
+  const act = S.status === "active", exp = S.status === "expired", unl = S.days >= 9999;
+  const C = 2 * Math.PI * 54;
+  const frac = act ? (unl ? 1 : Math.min(1, S.days / 30)) : 0;
+  const big = act ? (unl ? "∞" : S.days) : exp ? "0" : "—";
+  const chip = act ? '<span class="chip ok">● Активен</span>'
+    : exp ? '<span class="chip bad">● Срок истёк</span>' : '<span class="chip">○ Нет подписки</span>';
+  const title = act ? (unl ? "Без ограничения по сроку" : "Доступ до " + S.until)
+    : exp ? "Доступ закончился" : "Пока ничего не подключено";
+  const small = act ? "Всё работает — приятного интернета!"
+    : exp ? "Продли подписку, чтобы вернуть доступ." : "Возьми пробный доступ или выбери тариф.";
+
+  let buttons;
+  if (act || exp) {
+    buttons = '<button class="btn primary" data-do="key">🔑 Получить ключ</button>' +
+              '<button class="btn ghost" data-go="plans">💎 Продлить подписку</button>';
+  } else if (!S.trial) {
+    buttons = '<button class="btn primary" data-do="trial">🎁 Пробный доступ · ' + S.trialDays + ' ' +
+              plural(S.trialDays, "день", "дня", "дней") + '</button>' +
+              '<button class="btn ghost" data-go="plans">💎 Выбрать тариф</button>';
+  } else {
+    buttons = '<button class="btn primary" data-go="plans">💎 Выбрать тариф</button>';
+  }
+
+  $("tab-home").innerHTML = `
+    <div class="card status">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>
+          <circle class="bg" cx="60" cy="60" r="54" fill="none" stroke-width="9"/>
+          <circle class="fg" id="fg" cx="60" cy="60" r="54" fill="none" stroke-width="9"
+            stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
+        </svg>
+        <div class="num"><div><b>${big}</b><span>${unl ? "навсегда" : "дней"}</span></div></div>
+      </div>
+      <div class="st-info">${chip}<div class="big">${title}</div><div class="small">${small}</div></div>
+    </div>
+    <div class="actions">${buttons}</div>
+    <div class="feats">
+      <div class="feat"><i>⚡️</i><b>Скорость</b>без лагов</div>
+      <div class="feat"><i>🔒</i><b>Приватно</b>защищённо</div>
+      <div class="feat"><i>📱</i><b>Везде</b>все устройства</div>
+    </div>`;
+  requestAnimationFrame(() => setTimeout(() => {
+    const fg = $("fg"); if (fg) fg.style.strokeDashoffset = C * (1 - frac);
+  }, 80));
+}
+
+function plans() {
+  const base = (S.plans.find(p => p.days === 30) || S.plans[0]);
+  const perDay = base.price / base.days;
+  const best = S.plans.reduce((a, b) => (b.price / b.days < a.price / a.days ? b : a));
+  const cards = S.plans.map(p => {
+    const per = Math.round(p.price / (p.days / 30));
+    const disc = Math.round((1 - p.price / (perDay * p.days)) * 100);
+    return `<div class="plan ${p.days === selected ? "sel" : ""}" data-plan="${p.days}">
+      ${p.days === best.days && disc > 0 ? '<div class="badge">🔥 ВЫГОДНО</div>' : ""}
+      <div class="radio"></div>
+      <div><div class="nm">${planName(p.days)}</div><div class="pm">${per} ⭐ в месяц</div></div>
+      <div class="pr">${p.price} ⭐${disc > 0 ? "<small>−" + disc + "%</small>" : ""}</div>
+    </div>`;
+  }).join("");
+  const cur = S.plans.find(p => p.days === selected);
+  $("tab-plans").innerHTML = `
+    <h2>Выбери тариф</h2>
+    <p class="sub">Чем дольше срок, тем выгоднее. Оплата звёздами Telegram — прямо в чате.</p>
+    <div class="plans">${cards}</div>
+    <div class="paybar"><button class="btn primary" data-do="buy">Оплатить · ${cur.price} ⭐</button></div>
+    <div class="note">Ключ придёт в чат сразу после оплаты ⚡️</div>`;
+}
+
+let platform = "android";
+function setup() {
+  const apps = platform === "android"
+    ? "<em>Hiddify</em> или <em>v2rayNG</em>" : "<em>Streisand</em> или <em>Happ</em>";
+  $("tab-setup").innerHTML = `
+    <h2>Подключение</h2>
+    <p class="sub">Четыре простых шага — и готово.</p>
+    <div class="seg">
+      <button data-pf="android" class="${platform === "android" ? "on" : ""}">🤖 Android</button>
+      <button data-pf="ios" class="${platform === "ios" ? "on" : ""}">🍏 iPhone</button>
+    </div>
+    <div class="card step"><div class="n">1</div><div><b>Установи приложение</b><span>${apps} — найди в магазине приложений.</span></div></div>
+    <div class="card step"><div class="n">2</div><div><b>Получи ключ</b><span>На главной нажми <em>«Получить ключ»</em> — бот пришлёт ссылку в чат.</span></div></div>
+    <div class="card step"><div class="n">3</div><div><b>Добавь профиль</b><span>Скопируй ссылку и в приложении нажми <em>«+» → «Из буфера обмена»</em>.</span></div></div>
+    <div class="card step"><div class="n">4</div><div><b>Включи</b><span>Нажми большую кнопку подключения. Готово! 🎉</span></div></div>
+    <div class="actions"><button class="btn ghost" data-do="key">🔑 Получить ключ</button></div>`;
+}
+
+function help() {
+  $("tab-help").innerHTML = `
+    <h2>Помощь</h2>
+    <p class="sub">Ответы на частые вопросы.</p>
+    <details><summary>Не подключается</summary><p>Проверь, что подписка активна, а ссылка вставлена целиком. Попробуй обновить подписку в приложении или перезапустить его.</p></details>
+    <details><summary>На скольких устройствах работает?</summary><p>Один ключ можно добавить на телефон, планшет и компьютер.</p></details>
+    <details><summary>Как продлить?</summary><p>Открой вкладку «Тарифы», выбери срок и оплати. Дни добавятся к текущему сроку.</p></details>
+    <details><summary>Оплата прошла, а ключа нет</summary><p>Напиши в поддержку и приложи номер платежа из чата — всё решим.</p></details>
+    <div class="actions"><button class="btn primary" data-do="support">💬 Написать в поддержку</button></div>`;
+}
+
+/* ---------- навигация и события ---------- */
+function go(t) {
+  document.querySelectorAll(".tab").forEach(e => e.classList.toggle("active", e.id === "tab-" + t));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if (t === "home") home();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-t],[data-go],[data-plan],[data-pf],[data-do]");
+  if (!el) return;
+  hap("light");
+  if (el.dataset.t) go(el.dataset.t);
+  else if (el.dataset.go) go(el.dataset.go);
+  else if (el.dataset.plan) { selected = +el.dataset.plan; plans(); }
+  else if (el.dataset.pf) { platform = el.dataset.pf; setup(); }
+  else if (el.dataset.do === "buy") send({ a: "buy", days: selected });
+  else if (el.dataset.do === "trial") send({ a: "trial" });
+  else if (el.dataset.do === "key") send({ a: "key" });
+  else if (el.dataset.do === "support") support();
+});
+
+home(); plans(); setup(); help();
+</script>
+</body>
+</html>
